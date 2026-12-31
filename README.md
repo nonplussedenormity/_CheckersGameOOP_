@@ -3,7 +3,7 @@ My notes and additions for our object-oriented Checkers game project.
 
 ## About the Project
 
-This was a C++ checkers game built with SDL2 for my object-oriented programming course in 2023. The original code is in the collaborative repository: [s-murtaza/CheckersGameOOP](https://github.com/s-murtaza/CheckersGameOOP).
+This was a C++ checkers game built with SDL2 for my object-oriented programming course in 2023. The original code is in the collaborative `CheckersGameOOP` repository.
 
 I am not particularly proud of how this game was designed. I am keeping this repository as a record of the mistakes in that code and what I would do differently. I plan to publish a corrected version later. The original repository remains unchanged.
 
@@ -11,7 +11,7 @@ I am not particularly proud of how this game was designed. I am keeping this rep
 
 ### 1. Wrong inheritance relationship
 
-[Checker.hpp](https://github.com/s-murtaza/CheckersGameOOP/blob/main/Checker.hpp) declares `class Checker : public Board`. A checker is not a type of board. It also means the `Checker` class represents and draws every piece, while [blackChecker.hpp](https://github.com/s-murtaza/CheckersGameOOP/blob/main/blackChecker.hpp) is a separate class used only to draw an individual black piece. The red and black piece classes do not share a common base class.
+`Checker.hpp` declares `class Checker : public Board`. A checker is not a type of board. It also means the `Checker` class represents and draws every piece, while `blackChecker.hpp` is a separate class used only to draw an individual black piece. The red and black piece classes do not share a common base class.
 
 **What I would change:** Give `Game` a `Board`, and let the board contain pieces through composition. Use one `Piece` class, or a common base class, with a color, a position, and a king flag.
 
@@ -23,13 +23,13 @@ The board is a public 8 × 8 vector of integers, `checkersBoard`. Separate `blac
 
 ### 3. Numeric codes and duplicated rules
 
-The code uses `0`, `1`, `2`, and `3` throughout instead of named values. In [Checker.cpp](https://github.com/s-murtaza/CheckersGameOOP/blob/main/Checker.cpp), `Checker::ValidMove()` repeats the same checks for all four diagonal directions and then repeats them again for the other color. It also only draws highlights for one-step moves, rather than returning the list of valid moves.
+The code uses `0`, `1`, `2`, and `3` throughout instead of named values. In `Checker.cpp`, `Checker::ValidMove()` repeats the same checks for all four diagonal directions and then repeats them again for the other color. It also only draws highlights for one-step moves, rather than returning the list of valid moves.
 
 **What I would change:** Use an `enum class` for board cells and write one function that loops over the possible directions and returns a list of legal moves for a piece.
 
 ### 4. Game rules inside the input and rendering loop
 
-Most of the movement and capture rules are in `Game::run()` in [game.cpp](https://github.com/s-murtaza/CheckersGameOOP/blob/main/game.cpp), mixed together with SDL event handling and drawing. The same logic is written separately for each color.
+Most of the movement and capture rules are in `Game::run()` in `game.cpp`, mixed together with SDL event handling and drawing. The same logic is written separately for each color.
 
 - The piece with value 2 can only make single moves toward a smaller column, and the piece with value 3 can only make single moves toward a larger column. Both can move forward and backward.
 - There is no turn tracking, so the same side can move repeatedly.
@@ -63,13 +63,13 @@ The `Board` constructor does not initialize its own `renderer`, yet passes it to
 
 ### 8. Initial board does not follow standard checkers
 
-The initial board in [Board.hpp](https://github.com/s-murtaza/CheckersGameOOP/blob/main/Board.hpp) mixes both colors within the same rows and does not place twelve pieces of each color on opposite sides. A commented-out board in `Checker.cpp` shows a more standard arrangement.
+The initial board in `Board.hpp` mixes both colors within the same rows and does not place twelve pieces of each color on opposite sides. A commented-out board in `Checker.cpp` shows a more standard arrangement.
 
 **What I would change:** Generate the initial position in a setup function, using the standard starting layout.
 
 ### 9. Incomplete build and public headers
 
-[Checker.hpp](https://github.com/s-murtaza/CheckersGameOOP/blob/main/Checker.hpp) includes `redChecker.hpp`, which is not present in the original repository. The start screen required by `Game::loadMedia()`, `startScreen.png`, is also missing. There is a `CMakeSettings.json` file but no `CMakeLists.txt`. The headers have almost no include guards, several declarations are empty functions, and multiple headers put `using namespace std` in the global scope.
+`Checker.hpp` includes `redChecker.hpp`, which is not present in the original repository. The start screen required by `Game::loadMedia()`, `startScreen.png`, is also missing. There is a `CMakeSettings.json` file but no `CMakeLists.txt`. The headers have almost no include guards, several declarations are empty functions, and multiple headers put `using namespace std` in the global scope.
 
 **What I would change:** Add a CMake build file, keep all required assets in an assets folder, use include guards, and remove unused declarations.
 
